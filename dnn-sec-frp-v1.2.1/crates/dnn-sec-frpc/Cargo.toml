@@ -1,0 +1,27 @@
+[package]
+name = "dnn-sec-frpc"
+version.workspace = true
+edition.workspace = true
+description = "Secure FRP client"
+
+[[bin]]
+name = "dnn-sec-frpc"
+path = "src/main.rs"
+
+[dependencies]
+dnn-sec-common = { path = "../dnn-sec-common" }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+tracing-appender = { workspace = true }
+clap = { workspace = true }
+bytes = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+dashmap = { workspace = true }
+notify = { workspace = true }
+service-manager = { workspace = true }

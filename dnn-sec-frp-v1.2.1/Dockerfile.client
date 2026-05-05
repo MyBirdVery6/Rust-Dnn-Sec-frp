@@ -1,0 +1,54 @@
+# Build stage
+FROM rust:1.85-bookworm AS builder
+
+WORKDIR /build
+
+# Copy workspace files
+COPY Cargo.toml Cargo.lock ./
+COPY crates/dnn-sec-common/Cargo.toml crates/dnn-sec-common/Cargo.toml
+COPY crates/dnn-sec-frps/Cargo.toml crates/dnn-sec-frps/Cargo.toml
+COPY crates/dnn-sec-frpc/Cargo.toml crates/dnn-sec-frpc/Cargo.toml
+
+# Create dummy source files to cache dependencies
+RUN mkdir -p crates/dnn-sec-common/src && echo "pub fn dummy() {}" > crates/dnn-sec-common/src/lib.rs
+RUN mkdir -p crates/dnn-sec-frps/src && echo "fn main() {}" > crates/dnn-sec-frps/src/main.rs
+RUN mkdir -p crates/dnn-sec-frpc/src && echo "fn main() {}" > crates/dnn-sec-frpc/src/main.rs
+
+# Build dependencies only (cached layer)
+RUN cargo build --release -p dnn-sec-frpc 2>/dev/null || true
+
+# Copy actual source code
+COPY crates/dnn-sec-common/src/ crates/dnn-sec-common/src/
+COPY crates/dnn-sec-frpc/src/ crates/dnn-sec-frpc/src/
+
+# Touch source files to invalidate cache
+RUN find crates -name "*.rs" -exec touch {} +
+
+# Build the client binary
+RUN cargo build --release -p dnn-sec-frpc
+
+# Runtime stage
+FROM debian:bookworm-slim
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# Create non-root user
+RUN groupadd -r dnn-sec-frp && \
+    useradd -r -g dnn-sec-frp -d /var/lib/dnn-sec-frp -s /sbin/nologin dnn-sec-frp
+
+# Create directories
+RUN mkdir -p /etc/dnn-sec-frp /var/lib/dnn-sec-frp /var/log/dnn-sec-frp && \
+    chown -R dnn-sec-frp:dnn-sec-frp /var/lib/dnn-sec-frp /var/log/dnn-sec-frp
+
+# Copy binary
+COPY --from=builder /build/target/release/dnn-sec-frpc /usr/local/bin/dnn-sec-frpc
+
+# Copy default config
+COPY tests/sandbox/config/frpc.toml /etc/dnn-sec-frp/frpc.toml
+
+USER dnn-sec-frp
+
+ENTRYPOINT ["dnn-sec-frpc"]
+CMD ["start", "-c", "/etc/dnn-sec-frp/frpc.toml"]

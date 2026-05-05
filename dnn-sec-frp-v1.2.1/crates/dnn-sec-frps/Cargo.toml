@@ -1,0 +1,47 @@
+[package]
+name = "dnn-sec-frps"
+version.workspace = true
+edition.workspace = true
+description = "Secure FRP server"
+
+[[bin]]
+name = "dnn-sec-frps"
+path = "src/main.rs"
+
+[dependencies]
+dnn-sec-common = { path = "../dnn-sec-common" }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tokio-rustls = { workspace = true }
+tokio-tungstenite = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+tracing-appender = { workspace = true }
+rustls = { workspace = true }
+rustls-pemfile = { workspace = true }
+jsonwebtoken = { workspace = true }
+argon2 = { workspace = true }
+ring = { workspace = true }
+zeroize = { workspace = true }
+rcgen = { workspace = true }
+rusqlite = { workspace = true }
+quinn = { workspace = true }
+ipnet = { workspace = true }
+hyper = { workspace = true }
+hyper-util = { workspace = true }
+http-body-util = { workspace = true }
+clap = { workspace = true }
+dashmap = { workspace = true }
+crossbeam-channel = { workspace = true }
+bytes = { workspace = true }
+service-manager = { workspace = true }
+config = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+prometheus = { workspace = true }
+notify = { workspace = true }
